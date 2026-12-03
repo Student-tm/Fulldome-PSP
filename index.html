@@ -873,7 +873,7 @@ tr.ship-hit>td,div.ship-hit{animation:shipHit 2.6s ease-out}@keyframes shipHit{0
       border:1px solid #7a3d3a;border-radius:7px;padding:8px 9px;text-align:center"></div>
   </div>
   <div class="side-foot">
-    <div style="text-align:center;font-size:9.5px;color:#565c66;margin-bottom:7px;letter-spacing:.5px">BUILD 17.44 · Late Google sign-in finishes the start</div>
+    <div style="text-align:center;font-size:9.5px;color:#565c66;margin-bottom:7px;letter-spacing:.5px">BUILD 17.45 · Copy / Open link in Equipment Library</div>
     <button class="collapse-btn" onclick="toggleSide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg><span>Collapse</span></button>
   </div>
 </aside>
@@ -10097,6 +10097,9 @@ function schedAutoLibPrice(group, i){
    screenshot rendered by the free thum.io service (needs internet; product
    sites block direct client-side scraping, so a screenshot service is the
    practical way). Offline / blocked -> the card still shows the domain. */
+/* BUILD 17.45 — the same Copy / Open link buttons everywhere a row has a link (Equipment Library, projector accessories & mount, truss kits) */
+function linkBtns(id){ return '<button class="mod-btn" style="padding:4px 7px;flex:none" title="Copy link" onclick="copyRowLink(\'' + id + '\', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>'
+  + '<button class="mod-btn" style="padding:4px 7px;flex:none" title="Open link" onclick="openRowLink(\'' + id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></button>'; }
 function copyRowLink(inputId, btn){
   const el = document.getElementById(inputId);
   const url = el ? lpUrlOf(el) : '';
@@ -11462,7 +11465,7 @@ function projAccCard(){
       <td class="tight" style="width:7%"><input class="cell num" value="${esc(a.qty)}" placeholder="1" title="Quantity (also the quantity in the packing list)" oninput="updProjAcc(${i},'qty',this.value)"></td>
       <td class="tight" style="width:20%"><input class="cell" value="${esc(a.model)}" placeholder="Model / Part No." oninput="updProjAcc(${i},'model',this.value)"></td>
       <td class="tight" style="width:11%"><input class="cell num" value="${esc(a.price)}" placeholder="—" oninput="updProjAcc(${i},'price',this.value)"></td>
-      <td class="tight" style="width:14%"><input class="cell" value="${esc(a.link)}" placeholder="https://" oninput="updProjAcc(${i},'link',this.value)"></td>
+      <td class="tight" style="width:17%"><div style="display:flex;align-items:center;gap:4px"><input class="cell" id="paccL${i}" onmouseenter="lpShow(this)" onmouseleave="lpHide()" value="${esc(a.link)}" placeholder="https://" oninput="updProjAcc(${i},'link',this.value)">${linkBtns('paccL'+i)}</div></td>
       <td class="tight"><input class="cell" value="${esc(a.notes)}" placeholder="Notes" oninput="updProjAcc(${i},'notes',this.value)"></td>
       <td class="rm"><button title="Remove" onclick="rmProjAcc(${i})">×</button></td>
     </tr>`).join('');
@@ -11518,7 +11521,7 @@ function projMountCard(){
       <td class="tight" style="width:7%"><input class="cell num" value="${esc(m.qty)}" placeholder="1" oninput="updProjMount(${i},'qty',this.value)"></td>
       <td class="tight" style="width:11%"><input class="cell num" id="pmP${i}" value="${esc(m.price)}" placeholder="—" oninput="updProjMount(${i},'price',this.value)"></td>
       <td class="num" style="width:11%"><span id="pmRowT${i}">${fmt(priceNum(m.price)*(parseFloat(m.qty)||1) || null)}</span></td>
-      <td class="tight" style="width:11%"><input class="cell" id="pmL${i}" value="${esc(m.link)}" placeholder="https://" oninput="updProjMount(${i},'link',this.value)"></td>
+      <td class="tight" style="width:15%"><div style="display:flex;align-items:center;gap:4px"><input class="cell" id="pmL${i}" onmouseenter="lpShow(this)" onmouseleave="lpHide()" value="${esc(m.link)}" placeholder="https://" oninput="updProjMount(${i},'link',this.value)">${linkBtns('pmL'+i)}</div></td>
       <td class="tolib">${(m.name||'').trim() && !libFind(m.name) ? `<button title="Add to Library (Truss)" onclick="addProjMountToLib(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M9 9.5h6M12 6.5v6"/></svg></button>` : ''}</td>
       <td class="rm"><button title="Remove" onclick="rmProjMount(${i})">×</button></td>
     </tr>`).join('');
@@ -12295,7 +12298,7 @@ function pageLibrary(){
           </select></td>
         <td class="tight"><input class="cell b${libDupOf(gkey, it)?' libdup':''}" ${libDupOf(gkey, it)?'title="Duplicate name — this row is not published until it is renamed"':''} value="${esc(it.name)}" placeholder="Item name" oninput="updLib('${gkey}',${idx},'name',this.value)"></td>
         <td class="tight" style="width:13%"><input class="cell num" value="${esc(it.price)}" placeholder="—" oninput="updLib('${gkey}',${idx},'price',this.value)"></td>
-        <td class="tight" style="width:24%"><input class="cell" value="${esc(it.link)}" placeholder="https://" oninput="updLib('${gkey}',${idx},'link',this.value)"></td>
+        <td class="tight" style="width:24%"><div style="display:flex;align-items:center;gap:4px"><input class="cell" id="libL_${gkey}_${String(libItemId(it)).replace(/[^\w-]/g,'')}" onmouseenter="lpShow(this)" onmouseleave="lpHide()" value="${esc(it.link)}" placeholder="https://" oninput="updLib('${gkey}',${idx},'link',this.value)">${linkBtns('libL_'+gkey+'_'+String(libItemId(it)).replace(/[^\w-]/g,''))}</div></td>
         <td class="rm"><button title="Remove" onclick="rmLib('${gkey}',${idx})">×</button></td>
       </tr>`; };
   const libCatBar = (ck)=>`
@@ -13663,7 +13666,7 @@ function domeKitItemRow(k, it, n){
     <td class="tight" style="width:8%"><input class="cell num" id="kiP_${it.id}" value="${esc(it.price)}" placeholder="—" oninput="domeKitItemUpd('${k.id}','${it.id}','price',this.value)"></td>
     <td class="num" style="width:7%"><span id="kiT_${it.id}">${domeKitItemTotal(it)}</span></td>
     <td class="tight" style="width:23%"><input class="cell" value="${esc(it.comment)}" placeholder="Comment" oninput="domeKitItemUpd('${k.id}','${it.id}','comment',this.value)"></td>
-    <td class="tight" style="width:16%"><input class="cell" id="kiL_${it.id}" value="${esc(it.link)}" placeholder="https://" oninput="domeKitItemUpd('${k.id}','${it.id}','link',this.value)"></td>
+    <td class="tight" style="width:19%"><div style="display:flex;align-items:center;gap:4px"><input class="cell" id="kiL_${it.id}" onmouseenter="lpShow(this)" onmouseleave="lpHide()" value="${esc(it.link)}" placeholder="https://" oninput="domeKitItemUpd('${k.id}','${it.id}','link',this.value)">${linkBtns('kiL_'+it.id)}</div></td>
     <td class="tight" style="text-align:center;width:5%"><button class="mod-btn" style="padding:3px 6px" title="Move up" onclick="domeKitItemMove('${k.id}','${it.id}',-1)">${_SVG_UP}</button><button class="mod-btn" style="padding:3px 6px" title="Move down" onclick="domeKitItemMove('${k.id}','${it.id}',1)">${_SVG_DN}</button></td>
     <td class="tolib">${(it.name||'').trim() && !libFind(it.name) ? `<button title="Add to Truss library" onclick="domeKitItemAddToLib('${k.id}','${it.id}')">${_SVG_BOOK}</button>` : ''}</td>
     <td class="rm"><button title="Remove" onclick="domeKitItemDel('${k.id}','${it.id}')">×</button></td>
