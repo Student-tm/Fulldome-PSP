@@ -873,7 +873,7 @@ tr.ship-hit>td,div.ship-hit{animation:shipHit 2.6s ease-out}@keyframes shipHit{0
       border:1px solid #7a3d3a;border-radius:7px;padding:8px 9px;text-align:center"></div>
   </div>
   <div class="side-foot">
-    <div style="text-align:center;font-size:9.5px;color:#565c66;margin-bottom:7px;letter-spacing:.5px">BUILD 17.45 · Copy / Open link in Equipment Library</div>
+    <div style="text-align:center;font-size:9.5px;color:#565c66;margin-bottom:7px;letter-spacing:.5px">BUILD 17.46 · Photos: Installation + After Installation</div>
     <button class="collapse-btn" onclick="toggleSide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg><span>Collapse</span></button>
   </div>
 </aside>
@@ -1010,7 +1010,7 @@ const emptyState = () => ({
   contentList: null,
   validation: { cpu:false, gpu:false, capture:false, video:false, burnin:false },
   vjValidation: { cpu:false, mem:false, gpu:false },
-  docs: { sitePh: [], mapPh: [], files: {} },   /* Documentation archive: site photos + manual mapping photos (17.21) + files per DOC category */
+  docs: { sitePh: [], postPh: [], mapPh: [], files: {} },   /* postPh — After Installation photos (BUILD 17.46) */   /* Documentation archive: site photos + manual mapping photos (17.21) + files per DOC category */
   projectors: { list: [], selId: null },   /* Projectors module: inventory, setup, web settings */
   camera: { rows: [], ready: false, photos: [], cases: [] },   /* Calibration Camera module (mirrors server builder); cases = flight cases (BUILD 16.16) */
   dome: { domeUid: '', kitId: '', ready: false, snap: null },   /* Dome & Truss module (BUILD 16.27): dome picked from the Dome Library (+ optional truss kit); snap = metadata copy for shipping */
@@ -1234,6 +1234,7 @@ function ensureDocs(d){
   if(!d.docs || typeof d.docs!=='object') d.docs = { sitePh: [], files: {} };
   if(!Array.isArray(d.docs.sitePh)) d.docs.sitePh = [];
   if(!Array.isArray(d.docs.mapPh)) d.docs.mapPh = [];   /* BUILD 17.21: Mapping Photos for Manual */
+  if(!Array.isArray(d.docs.postPh)) d.docs.postPh = [];   /* BUILD 17.46: After Installation photos */
   if(!d.docs.files || typeof d.docs.files!=='object') d.docs.files = {};
   return d.docs;
 }
@@ -2753,17 +2754,18 @@ function downloadContentListEntry(id){
    same scope as the Documentation page itself, so numbers always match. */
 function docScope(){ const e = activeEntry(); return e ? [e] : []; }
 function docPhotoCount(){
-  return docScope().reduce((s,e)=> s + ['server','vj','rack','front','rear','site','mapping','camera','projphotos'].reduce((x,k)=> x + entryPhotos(e,k).length, 0), 0);
+  return docScope().reduce((s,e)=> s + ['server','vj','rack','front','rear','site','postsite','mapping','camera','projphotos'].reduce((x,k)=> x + entryPhotos(e,k).length, 0), 0);
 }
 function docContentListCount(){ return docScope().filter(e=>e.data.contentList).length; }
 
 /* ---------- photos (server: max 6, rack: max 4) ---------- */
-const PHOTO_MAX = { server: 10, vj: 10, backup: 10, rack: 10, front: 1, rear: 1, site: 20, mapping: 15, camera: 10, speakers: 10, fan: 10, cables: 10, tools: 10, ballast: 10, safety: 10, projphotos: 15 };   /* projphotos — Projector Photos (BUILD 17.43) */   /* ballast — Ballast Plates (BUILD 16.42) */
-var photoEdit = { server: false, vj: false, backup: false, rack: false, views: false, site: false, mapping: false, projviews: false, camera: false, speakers: false, fan: false, cables: false, tools: false, safety: false, projphotos: false };   /* Edit mode: shows delete crosses */
+const PHOTO_MAX = { server: 10, vj: 10, backup: 10, rack: 10, front: 1, rear: 1, site: 20, postsite: 20, mapping: 15, camera: 10, speakers: 10, fan: 10, cables: 10, tools: 10, ballast: 10, safety: 10, projphotos: 15 };   /* projphotos — Projector Photos (BUILD 17.43) */   /* ballast — Ballast Plates (BUILD 16.42) */
+var photoEdit = { server: false, vj: false, backup: false, rack: false, views: false, site: false, postsite: false, mapping: false, projviews: false, camera: false, speakers: false, fan: false, cables: false, tools: false, safety: false, projphotos: false };   /* Edit mode: shows delete crosses */
 function togglePhotoEdit(kind){ photoEdit[kind] = !photoEdit[kind]; rerenderKeepScroll(); }
 function photosOf(kind){
   if(kind==='site'){ return ensureDocs(state).sitePh; }
   if(kind==='mapping'){ const dd = ensureDocs(state); if(!Array.isArray(dd.mapPh)) dd.mapPh = []; return dd.mapPh; }   /* BUILD 17.21 */
+  if(kind==='postsite'){ const dd = ensureDocs(state); if(!Array.isArray(dd.postPh)) dd.postPh = []; return dd.postPh; }   /* BUILD 17.46 */
   if(kind==='camera'){ if(!state.camera) state.camera={rows:[],ready:false,photos:[]}; if(!Array.isArray(state.camera.photos)) state.camera.photos=[]; return state.camera.photos; }
   if(kind==='speakers'){ if(!state.speakers) state.speakers={rows:[],ready:false,photos:[]}; if(!Array.isArray(state.speakers.photos)) state.speakers.photos=[]; return state.speakers.photos; }
   if(kind==='fan'){ if(!state.fan) state.fan={rows:[],ready:false,photos:[]}; if(!Array.isArray(state.fan.photos)) state.fan.photos=[]; return state.fan.photos; }
@@ -2790,6 +2792,7 @@ function entryPhotos(e, kind){
   if(kind==='rear')   return (d.rack && d.rack.rearPh) || [];
   if(kind==='site')   return (d.docs && d.docs.sitePh) || [];
   if(kind==='mapping') return (d.docs && d.docs.mapPh) || [];   /* BUILD 17.21 */
+  if(kind==='postsite') return (d.docs && d.docs.postPh) || [];   /* BUILD 17.46 */
   if(kind==='camera') return (d.camera && d.camera.photos) || [];
   if(kind==='speakers') return (d.speakers && d.speakers.photos) || [];
   if(kind==='fan') return (d.fan && d.fan.photos) || [];
@@ -2905,7 +2908,7 @@ function openLightboxProj(id, kind, i){
   const p = entryPhotos(e, kind)[i];
   if(p){
     const P = e.data.project || {};
-    const lbl = kind==='server' ? 'Dome Server' : kind==='vj' ? 'VJ Server' : kind==='backup' ? 'Backup Server' : kind==='front' ? 'Rack — Front' : kind==='rear' ? 'Rack — Rear' : kind==='site' ? 'Site' : kind==='mapping' ? 'Manual Mapping' : kind==='camera' ? 'Camera' : kind==='speakers' ? 'Speakers' : kind==='fan' ? 'Screen Fan' : kind==='cables' ? 'Cables' : kind==='tools' ? 'Tools' : kind==='safety' ? 'Safety' : kind==='projphotos' ? 'Projectors' : 'Rack';
+    const lbl = kind==='server' ? 'Dome Server' : kind==='vj' ? 'VJ Server' : kind==='backup' ? 'Backup Server' : kind==='front' ? 'Rack — Front' : kind==='rear' ? 'Rack — Rear' : kind==='site' ? 'Installation' : kind==='postsite' ? 'After Installation' : kind==='mapping' ? 'Manual Mapping' : kind==='camera' ? 'Camera' : kind==='speakers' ? 'Speakers' : kind==='fan' ? 'Screen Fan' : kind==='cables' ? 'Cables' : kind==='tools' ? 'Tools' : kind==='safety' ? 'Safety' : kind==='projphotos' ? 'Projectors' : 'Rack';
     openLightbox(p.src, lbl + ' — #' + (P.number||'') + ' · ' + (p.caption||p.name||''));
   }
 }
@@ -6728,7 +6731,7 @@ function fbpMediaPayload(e){
     camera:{ photos:(d.camera&&d.camera.photos)||[] },
     speakers:{ photos:(d.speakers&&d.speakers.photos)||[] }, fan:{ photos:(d.fan&&d.fan.photos)||[] }, cables:{ photos:(d.cables&&d.cables.photos)||[] }, tools:{ photos:(d.tools&&d.tools.photos)||[] }, safety:{ photos:(d.safety&&d.safety.photos)||[] },   /* BUILD 16.42: these modules' photos now travel too · + safety (16.73) */
     ballast:{ photos:(d.dome&&d.dome.ballast&&d.dome.ballast.photos)||[] },
-    docs:{ sitePh:(d.docs&&d.docs.sitePh)||[], mapPh:(d.docs&&d.docs.mapPh)||[], files:(d.docs&&d.docs.files)||{} },
+    docs:{ sitePh:(d.docs&&d.docs.sitePh)||[], postPh:(d.docs&&d.docs.postPh)||[], mapPh:(d.docs&&d.docs.mapPh)||[], files:(d.docs&&d.docs.files)||{} },
     projectors:{ models:(d.projectors&&d.projectors.models)||{}, photos:(d.projectors&&d.projectors.photos)||[] },   /* + photos (BUILD 17.43) */
     projectorsWeb: projWebPayload(d),                       /* BUILD 14.5: projector Web-settings files travel here, not in the DB doc */
     shipping:{ palletPhotos:(d.shipping&&d.shipping.palletPhotos)||{}, docs:(d.shipping&&Array.isArray(d.shipping.docs))?d.shipping.docs:[] },   /* BUILD 16.09: shipping docs travel in the media file */
@@ -6743,7 +6746,7 @@ function fbpMediaIsEmpty(e){
   const photoSets = [ m.server&&m.server.photos, m.backup&&m.backup.photos, m.vj&&m.vj.photos,
     m.rack&&m.rack.photos, m.rack&&m.rack.frontPh, m.rack&&m.rack.rearPh, m.camera&&m.camera.photos,
     m.speakers&&m.speakers.photos, m.fan&&m.fan.photos, m.cables&&m.cables.photos, m.tools&&m.tools.photos, m.safety&&m.safety.photos, m.ballast&&m.ballast.photos, m.projectors&&m.projectors.photos,
-    m.docs&&m.docs.sitePh, m.docs&&m.docs.mapPh ];
+    m.docs&&m.docs.sitePh, m.docs&&m.docs.postPh, m.docs&&m.docs.mapPh ];
   if(photoSets.some(anyArr)) return false;
   if(m.projectors && m.projectors.models && Object.keys(m.projectors.models).length) return false;
   if(m.shipping && m.shipping.palletPhotos && Object.keys(m.shipping.palletPhotos).some(k=>anyArr(m.shipping.palletPhotos[k]))) return false;
@@ -9349,6 +9352,7 @@ async function cloudOpenFolder(fid, name){
 }
 const PHOTO_DIRS = [
   ['site',   'Site'],
+  ['postsite', 'Site — After Installation'],   /* BUILD 17.46 → Photos/Site — After Installation/ */
   ['mapping', 'Manual Mapping'],   /* BUILD 17.21 → Photos/Manual Mapping/ */
   ['server', 'Dome Server'],
   ['vj',     'VJ Server'],
@@ -9438,7 +9442,7 @@ function _phMerge(cur, inc, tomb){
   return res;
 }
 function _phAllArrays(d){ const out = []; try{
-  [['server','photos'],['backup','photos'],['vj','photos'],['rack','photos'],['rack','frontPh'],['rack','rearPh'],['camera','photos'],['speakers','photos'],['fan','photos'],['cables','photos'],['tools','photos'],['safety','photos'],['projectors','photos'],['docs','sitePh'],['docs','mapPh']].forEach(([a,b]) => { const v = d[a] && d[a][b]; if(Array.isArray(v)) out.push(v); });
+  [['server','photos'],['backup','photos'],['vj','photos'],['rack','photos'],['rack','frontPh'],['rack','rearPh'],['camera','photos'],['speakers','photos'],['fan','photos'],['cables','photos'],['tools','photos'],['safety','photos'],['projectors','photos'],['docs','sitePh'],['docs','postPh'],['docs','mapPh']].forEach(([a,b]) => { const v = d[a] && d[a][b]; if(Array.isArray(v)) out.push(v); });
   const bl = d.dome && d.dome.ballast && d.dome.ballast.photos; if(Array.isArray(bl)) out.push(bl);
   const pp = d.shipping && d.shipping.palletPhotos; if(pp && typeof pp === 'object') Object.keys(pp).forEach(k => { if(Array.isArray(pp[k])) out.push(pp[k]); });
 }catch(_){} return out; }
@@ -9462,7 +9466,7 @@ function applyPhotosFrom(d, s){
   if(s.camera){ d.camera = d.camera || {rows:[],ready:false,photos:[]}; setA(d.camera, 'photos', s.camera.photos); }
   ['speakers','fan','cables','tools','safety'].forEach(k => { if(s[k]){ d[k] = d[k] || {rows:[],ready:false,photos:[]}; setA(d[k], 'photos', s[k].photos); } });   /* BUILD 16.42 · + safety (16.73) */
   if(s.ballast){ ensureDome(d); setA(d.dome.ballast, 'photos', s.ballast.photos); }
-  if(s.docs){ d.docs = d.docs || {}; setA(d.docs, 'sitePh', s.docs.sitePh); if('mapPh' in s.docs) setA(d.docs, 'mapPh', s.docs.mapPh); }   /* 17.21: an older media file without mapPh never clears ours */
+  if(s.docs){ d.docs = d.docs || {}; setA(d.docs, 'sitePh', s.docs.sitePh); if('mapPh' in s.docs) setA(d.docs, 'mapPh', s.docs.mapPh); if('postPh' in s.docs) setA(d.docs, 'postPh', s.docs.postPh); }   /* 17.21: an older media file without mapPh never clears ours */
   if(s.projectors && ('photos' in s.projectors)){ d.projectors = d.projectors || {}; setA(d.projectors, 'photos', s.projectors.photos); }   /* BUILD 17.43: an older media file without projector photos never clears ours */
   if(s.projectors && s.projectors.models){ d.projectors = d.projectors || {}; const inM=s.projectors.models, loM=d.projectors.models||{}; if(!(Object.keys(inM).length===0 && Object.keys(loM).length>0) && JSON.stringify(loM) !== JSON.stringify(inM)){ d.projectors.models = inM; ch = true; } }
   if(s.shipping){ d.shipping = d.shipping || {}; const inP=s.shipping.palletPhotos||{}, loP=d.shipping.palletPhotos||{}; const hasP=o=>Object.keys(o).some(k=>Array.isArray(o[k])&&o[k].length);
@@ -12217,9 +12221,10 @@ function pageDocumentation(){
 
     ${clBlock}
 
-    ${secHead('Project Photos','Site Photos in their own card; the gallery below shows MODULE photos only (Dome Server, VJ, Rack) with origin labels.')}
+    ${secHead('Project Photos','Installation and After Installation photos in their own cards; the gallery below shows MODULE photos (Dome Server, VJ, Rack…) with origin labels.')}
     ${act
-      ? photoCard('site','Site Photos — #'+esc(actP.number),'Installation site, venue and environment photos of the active project — up to '+PHOTO_MAX.site+'. Kept separate from the module gallery below.')
+      ? photoCard('site','Installation Photos — #'+esc(actP.number),'Installation site, venue and environment photos of the active project — up to '+PHOTO_MAX.site+'.')
+        + `<div style="margin-top:14px">${photoCard('postsite','After Installation Photos — #'+esc(actP.number),'The finished installation — up to '+PHOTO_MAX.postsite+'. Kept separate from the Installation photos above.')}</div>`
       : `<div class="card"><div style="font-size:12.5px;color:var(--ink2)">Select a project in the sidebar to add Site Photos and files — everything in this archive is attached to a project.</div></div>`}
     ${sections || `
     <div class="placeholder" style="margin-top:20px">
@@ -14110,7 +14115,7 @@ var SE = (function(){
         'projectors.list':{}, 'projectors.list/#/web':{ asset:'data' }, 'projectors.lenses':{}, 'projectors.acc':{}, 'projectors.mounts':{},
         'shipping.pallets':{}, 'shipping.docs':{ asset:'data' }, 'shipping.palletPhotos/*':{ asset:'src' },
         'dome.ballast.rows':{}, 'dome.ballast.photos':{ asset:'src' },
-        'rack.frontPh':{ asset:'src' }, 'rack.rearPh':{ asset:'src' }, 'docs.sitePh':{ asset:'src' }, 'docs.mapPh':{ asset:'src' }, 'projectors.photos':{ asset:'src' }, 'docs.files/*':{ asset:'data' },
+        'rack.frontPh':{ asset:'src' }, 'rack.rearPh':{ asset:'src' }, 'docs.sitePh':{ asset:'src' }, 'docs.postPh':{ asset:'src' }, 'docs.mapPh':{ asset:'src' }, 'projectors.photos':{ asset:'src' }, 'docs.files/*':{ asset:'data' },
         'ext.cameraCases':{}, 'ext.projAcc':{}, 'ext.fanCases':{}, 'ext.projMounts':{} };
         PHOTO_KEYS.forEach(function(k){ L[k + '.photos'] = { asset:'src' }; }); return L; })(),
       binaries: { 'projectors.models/*': ['f','r'], 'contentList': ['data'] },
@@ -14634,7 +14639,7 @@ var SE = (function(){
   function folderFor(root, cpath){ const segs = cpath.split('/'); const s = segs[0].split('.')[0];
     if(kindOf(root) !== 'project') return ['Dome Library'];
     if(segs[0] === 'docs.files') return ['Documentation', docCatLabel(segs[1] || '')];
-    if(cpath === 'projectors.photos') return ['Photos', 'Projectors']; if(cpath === 'docs.sitePh') return ['Photos', 'Site']; if(cpath === 'docs.mapPh') return ['Photos', 'Manual Mapping']; if(cpath === 'rack.frontPh') return ['Photos', 'Rack Front']; if(cpath === 'rack.rearPh') return ['Photos', 'Rack Rear'];
+    if(cpath === 'projectors.photos') return ['Photos', 'Projectors']; if(cpath === 'docs.sitePh') return ['Photos', 'Site']; if(cpath === 'docs.postPh') return ['Photos', 'Site — After Installation']; if(cpath === 'docs.mapPh') return ['Photos', 'Manual Mapping']; if(cpath === 'rack.frontPh') return ['Photos', 'Rack Front']; if(cpath === 'rack.rearPh') return ['Photos', 'Rack Rear'];
     if(cpath === 'dome.ballast.photos') return ['Photos', 'Ballast Plates']; if(segs[0] === 'shipping.palletPhotos') return ['Photos', 'Pallet ' + (segs[1] || '')];
     if(cpath === 'shipping.docs') return ['Documentation', 'Shipping Documents']; if(segs[0] === 'projectors.models') return ['Photos', 'Projectors']; if(segs[0] === 'projectors.list') return ['Files', 'Projectors'];
     if(cpath === 'contentList') return ['Documentation', 'Content List']; if(cpath === s + '.photos' && PHOTO_DIR_BY_KEY[s]) return ['Photos', PHOTO_DIR_BY_KEY[s]]; return ['Files', s]; }
@@ -15212,7 +15217,7 @@ loadState(()=>{ restoreHandles();
   registerModule('vjValidation', { kind: 'singleton', title: 'VJ Validation' });
   registerModule('shipping',     { kind: 'singleton', title: 'Shipping', mediaKeys: ['palletPhotos', 'docs'] });
   registerModule('shippingPallets', { kind: 'table', title: 'Shipping Pallets', idKey: 'id', parent: 'shipping', parentArrayKey: 'pallets' });  // #10
-  registerModule('docs',         { kind: 'singleton', title: 'Docs (refs only)', mediaKeys: ['files', 'sitePh', 'mapPh'] });
+  registerModule('docs',         { kind: 'singleton', title: 'Docs (refs only)', mediaKeys: ['files', 'sitePh', 'postPh', 'mapPh'] });
   registerModule('contentList',  { kind: 'singleton', title: 'Content List', mediaKeys: ['data'] });
 
   let _opSeq = 0;
